@@ -16,7 +16,7 @@ CREATE TABLE users (
     password_hash VARCHAR(255) NOT NULL,
     name VARCHAR(100) NOT NULL,
     role VARCHAR(20) NOT NULL CHECK (role IN ('admin', 'editor', 'reader')),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 2. Справочник (категории оборудования)
@@ -62,25 +62,25 @@ CREATE TABLE assembly (
     id SERIAL PRIMARY KEY,
     number INT,
     equipment_name INT REFERENCES equipment_models(id),
-    order_date DATE,
+    order_date TIMESTAMPTZ,
     customer INT REFERENCES customers(id),
     status INT REFERENCES statuses(id),
-    planned_start DATE,
-    actual_start DATE,
-    actual_end DATE,
-    planned_shipment DATE,
-    actual_shipment DATE,
+    planned_start TIMESTAMPTZ,
+    actual_start TIMESTAMPTZ,
+    actual_end TIMESTAMPTZ,
+    planned_shipment TIMESTAMPTZ,
+    actual_shipment TIMESTAMPTZ,
     electrician INT REFERENCES electricians(id),
     serial_number INT,
     notes TEXT,
     packaging_info VARCHAR(255),
     disassembly_info VARCHAR(255),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     created_by_user_id INT REFERENCES users(id),
     assignee_user_id INT REFERENCES users(id) -- Может быть NULL
 );
 
--- 9. Связь заказов и сборщиков (многие ко многим)
+-- 9. Связь заказов и сборщиков (многие ко многим) — оставляем в схеме, EF её не использует
 CREATE TABLE assembly_assemblers (
     assembly_id INT REFERENCES assembly(id) ON DELETE CASCADE,
     assembler_id INT REFERENCES assemblers(id) ON DELETE CASCADE,
@@ -88,7 +88,5 @@ CREATE TABLE assembly_assemblers (
 );
 
 -- ИНДЕКСЫ (по требованию ЛР9)
--- Ускоряет фильтрацию по статусу (WHERE status = ...)
 CREATE INDEX assembly_status_idx ON assembly (status);
--- Ускоряет фильтрацию по заказчику (JOIN customers)
 CREATE INDEX assembly_customer_idx ON assembly (customer);
