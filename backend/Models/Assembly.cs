@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic; // нужно для List<>
 
 namespace backend.Models
 {
@@ -23,5 +24,13 @@ namespace backend.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public int? CreatedByUserId { get; set; }
         public int? AssigneeUserId { get; set; }
+
+        // Навигационные свойства
+        public EquipmentModel? EquipmentModel { get; set; }
+        public Customer? CustomerNavigation { get; set; }
+        public Status? StatusNavigation { get; set; }
+        public Electrician? ElectricianNavigation { get; set; }
+        public User? CreatedBy { get; set; }
+        public User? Assignee { get; set; }
     }
 }
