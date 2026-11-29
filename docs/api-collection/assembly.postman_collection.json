@@ -1,0 +1,222 @@
+{
+  "info": {
+    "name": "Assembly API — ЛР8",
+    "description": "Коллекция запросов для проверки REST главного объекта (assembly). Покрывает 201 / 400 / 404 / 409.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "createdId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. GET /api/assembly — список (200)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/assembly",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "assembly"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. GET /api/assembly/{id} — одна запись (200)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/assembly/{{createdId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "assembly", "{{createdId}}"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. GET /api/assembly/999999 — не найдено (404)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/assembly/999999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "assembly", "999999"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. POST /api/assembly — успешное создание (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"201 Created\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Есть id, number, status=1\", function () {",
+              "  var json = pm.response.json();",
+              "  pm.expect(json).to.have.property('id');",
+              "  pm.expect(json).to.have.property('number');",
+              "  pm.expect(json.status).to.eql(1);",
+              "  pm.collectionVariables.set('createdId', json.id);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"equipmentName\": 1,\n  \"customer\": 1,\n  \"orderDate\": \"2026-11-09T10:00:00Z\",\n  \"plannedStart\": \"2026-11-10T08:00:00Z\",\n  \"plannedShipment\": \"2026-11-15T18:00:00Z\",\n  \"notes\": \"Тестовый заказ для проверки POST\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/assembly",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "assembly"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5. POST /api/assembly — плохое тело (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"400 Bad Request\", function () { pm.response.to.have.status(400); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"equipmentName\": 0,\n  \"customer\": 0\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/assembly",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "assembly"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6. PATCH /api/assembly/{id}/assignee — назначение (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"assigneeUserId = 2\", function () {",
+              "  var json = pm.response.json();",
+              "  pm.expect(json.assigneeUserId).to.eql(2);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"assigneeUserId\": 2\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/assembly/{{createdId}}/assignee",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "assembly", "{{createdId}}", "assignee"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7. PATCH /api/assembly/{id}/status — InProgress (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"status = 2 (InProgress)\", function () {",
+              "  var json = pm.response.json();",
+              "  pm.expect(json.status).to.eql(2);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": 2\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/assembly/{{createdId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "assembly", "{{createdId}}", "status"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "8. PATCH /api/assembly/{id}/status — конфликт (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"409 Conflict\", function () { pm.response.to.have.status(409); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": 2\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/assembly/1/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "assembly", "1", "status"]
+        }
+      },
+      "response": []
+    }
+  ]
+}
