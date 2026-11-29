@@ -28,15 +28,15 @@ Health: http://localhost:5000/health
 
 ## Развёртывание базы данных и настройка
 
-1. Создать базу данных в PostgreSQL:
+1. Создать базу данных в PostgreSQL:  
    `createdb -U postgres course_assembly`
 
-2. Применить SQL-скрипты из папки `db/`:
-   `psql -U postgres -d course_assembly -f db/schema.sql`
+2. Применить SQL-скрипты из папки `db/`:  
+   `psql -U postgres -d course_assembly -f db/schema.sql`  
    `psql -U postgres -d course_assembly -f db/seed.sql`
 
 3. Задать строку подключения локально (пароль не попадает в Git):
-   `cd backend`
+   `cd backend`  
    `dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=course_assembly;Username=postgres;Password=ВАШ_ПАРОЛЬ"`
 
 4. Запустить API:
