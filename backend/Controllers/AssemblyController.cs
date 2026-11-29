@@ -26,9 +26,31 @@ namespace backend.Controllers
         public async Task<IActionResult> GetList()
         {
             var items = await _context.Assemblies
+                .AsNoTracking()
+                .Include(a => a.EquipmentModel)
+                .Include(a => a.CustomerNavigation)
+                .Include(a => a.StatusNavigation)
+                .Include(a => a.Assignee)
                 .OrderByDescending(a => a.CreatedAt)
-                .Select(a => ToResponse(a))
+                .Select(a => new AssemblyListItemResponse
+                {
+                    Id = a.Id,
+                    Number = a.Number,
+                    EquipmentName = a.EquipmentModel != null ? a.EquipmentModel.Name : "Не указано",
+                    CustomerName = a.CustomerNavigation != null ? a.CustomerNavigation.Name : "Не указано",
+                    StatusCode = a.StatusNavigation != null ? a.StatusNavigation.Name : "Нет",
+                    // Мапим английский код статуса в русское название для фронта
+                    StatusNameRu = a.StatusNavigation != null 
+                        ? (a.StatusNavigation.Name == "New" ? "Не начато" :
+                           a.StatusNavigation.Name == "InProgress" ? "Сборка" :
+                           a.StatusNavigation.Name == "Closed" ? "Отгружено" :
+                           a.StatusNavigation.Name == "Cancelled" ? "Переделка/доработка" : a.StatusNavigation.Name)
+                        : "Нет",
+                    CreatedAt = a.CreatedAt,
+                    AssigneeName = a.Assignee != null ? a.Assignee.Name : null
+                })
                 .ToListAsync();
+
             return Ok(items);
         }
 
