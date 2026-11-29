@@ -35,7 +35,7 @@ Health: http://localhost:5000/health
    `psql -U postgres -d course_assembly -f db/schema.sql`  
    `psql -U postgres -d course_assembly -f db/seed.sql`
 
-3. Задать строку подключения локально (пароль не попадает в Git):
+3. Задать строку подключения локально:
    `cd backend`  
    `dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=course_assembly;Username=postgres;Password=ВАШ_ПАРОЛЬ"`
 
