@@ -9,7 +9,7 @@ DROP TABLE IF EXISTS customers CASCADE;
 DROP TABLE IF EXISTS statuses CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 
--- 1. Пользователи
+-- 1. Пользователи (для входа в систему)
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     email VARCHAR(255) UNIQUE NOT NULL,
@@ -33,7 +33,7 @@ CREATE TABLE equipment_models (
     name VARCHAR(100) UNIQUE NOT NULL
 );
 
--- 4. Статусы (по требованию ЛР9)
+-- 4. Статусы
 CREATE TABLE statuses (
     id SERIAL PRIMARY KEY,
     name VARCHAR(50) UNIQUE NOT NULL CHECK (name IN ('New', 'InProgress', 'Closed', 'Cancelled'))
@@ -45,10 +45,11 @@ CREATE TABLE customers (
     name VARCHAR(255) UNIQUE NOT NULL
 );
 
--- 6. Сборщики
+-- 6. Сборщики (привязаны к аккаунтам пользователей)
 CREATE TABLE assemblers (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(100) UNIQUE NOT NULL
+    name VARCHAR(100) UNIQUE NOT NULL,
+    user_id INT REFERENCES users(id) ON DELETE SET NULL
 );
 
 -- 7. Электрики
@@ -71,22 +72,17 @@ CREATE TABLE assembly (
     planned_shipment TIMESTAMPTZ,
     actual_shipment TIMESTAMPTZ,
     electrician INT REFERENCES electricians(id),
+    assembler_id INT REFERENCES assemblers(id), -- Назначенный сборщик (один)
     serial_number INT,
     notes TEXT,
     packaging_info VARCHAR(255),
     disassembly_info VARCHAR(255),
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     created_by_user_id INT REFERENCES users(id),
-    assignee_user_id INT REFERENCES users(id) -- Может быть NULL
+    assignee_user_id INT REFERENCES users(id) -- Оставлено для обратной совместимости, не используется
 );
 
--- 9. Связь заказов и сборщиков (многие ко многим) — оставляем в схеме, EF её не использует
-CREATE TABLE assembly_assemblers (
-    assembly_id INT REFERENCES assembly(id) ON DELETE CASCADE,
-    assembler_id INT REFERENCES assemblers(id) ON DELETE CASCADE,
-    PRIMARY KEY (assembly_id, assembler_id)
-);
-
--- ИНДЕКСЫ (по требованию ЛР9)
+-- ИНДЕКСЫ
 CREATE INDEX assembly_status_idx ON assembly (status);
 CREATE INDEX assembly_customer_idx ON assembly (customer);
+CREATE INDEX assembly_assembler_idx ON assembly (assembler_id);

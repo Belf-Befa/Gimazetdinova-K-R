@@ -1,10 +1,13 @@
--- Добавляем пользователей
+-- 1. Пользователи
+-- Пароль для всех: Passw0rd! (DbSeeder заменит 'hash' на настоящий BCrypt-хэш при запуске)
 INSERT INTO users (email, password_hash, name, role) VALUES 
-('admin@example.com', 'hash', 'Администратор', 'admin'),
-('editor@example.com', 'hash', 'Редактор', 'editor')
+('admin@example.com',  'hash', 'Администратор', 'admin'),
+('editor@example.com', 'hash', 'Редактор', 'editor'),
+('ivanov@example.com', 'hash', 'Иванов Иван', 'reader'),
+('petrov@example.com', 'hash', 'Петров Петр', 'reader')
 ON CONFLICT (email) DO NOTHING;
 
--- Добавляем категории и модели
+-- 2. Категории и модели оборудования
 INSERT INTO equipment_categories (name, color_id) VALUES 
 ('ТРМ', 1),
 ('Автомат выдува', 2)
@@ -16,23 +19,28 @@ INSERT INTO equipment_models (category_id, name) VALUES
 (2, 'А-500')
 ON CONFLICT (name) DO NOTHING;
 
--- Заказчики
+-- 3. Заказчики
 INSERT INTO customers (name) VALUES 
 ('ООО Ромашка'),
 ('АО Пиво')
 ON CONFLICT (name) DO NOTHING;
 
--- Сборщики и Электрики
-INSERT INTO assemblers (name) VALUES 
-('Иванов Иван'), 
-('Петров Петр')
-ON CONFLICT (name) DO NOTHING;
+-- 4. Сборщики (привязка к пользователям по email)
+-- Иванов -> reader (id=3), Петров -> reader (id=4)
+INSERT INTO assemblers (name, user_id) 
+SELECT 'Иванов Иван', id FROM users WHERE email = 'ivanov@example.com'
+ON CONFLICT (name) DO UPDATE SET user_id = EXCLUDED.user_id;
 
+INSERT INTO assemblers (name, user_id) 
+SELECT 'Петров Петр', id FROM users WHERE email = 'petrov@example.com'
+ON CONFLICT (name) DO UPDATE SET user_id = EXCLUDED.user_id;
+
+-- 5. Электрики
 INSERT INTO electricians (name) VALUES 
 ('Сидоров Сидор')
 ON CONFLICT (name) DO NOTHING;
 
--- Статусы (ровно 4 штуки по ТЗ)
+-- 6. Статусы
 INSERT INTO statuses (name) VALUES 
 ('New'), 
 ('InProgress'), 
@@ -40,14 +48,9 @@ INSERT INTO statuses (name) VALUES
 ('Cancelled')
 ON CONFLICT (name) DO NOTHING;
 
--- Заказы (assembly) — выполнять один раз на чистой БД
-INSERT INTO assembly (number, equipment_name, order_date, customer, status, created_by_user_id) VALUES 
-(101, 1, '2026-10-01', 1, 1, 1),
-(102, 3, '2026-10-02', 2, 2, 1);
-
--- Привязка сборщиков к заказам
-INSERT INTO assembly_assemblers (assembly_id, assembler_id) VALUES 
-(1, 1),
-(1, 2),
-(2, 1)
-ON CONFLICT DO NOTHING;
+-- 7. Заказы (assembly)
+-- Заказ 1: назначен Иванов (assembler_id=1), статус New
+-- Заказ 2: назначен Петров (assembler_id=2), статус InProgress
+INSERT INTO assembly (number, equipment_name, order_date, customer, status, assembler_id, created_by_user_id) VALUES 
+(101, 1, '2026-10-01', 1, 1, 1, 1), 
+(102, 3, '2026-10-02', 2, 2, 2, 1);
