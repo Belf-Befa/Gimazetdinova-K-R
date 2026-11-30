@@ -5,56 +5,56 @@ import { createTicket } from '../api/tickets.js'
 
 const router = useRouter()
 
+// Обновляем поля под наш бэкенд
 const newOrder = ref({
-  title: '',
-  siteId: '',
-  description: ''
+  equipmentName: '', 
+  customer: '',      
+  assemblerId: 1,    // По умолчанию назначаем Иванова (ID=1)
+  notes: ''          
 })
 
-const errors = ref({ title: '', siteId: '', description: '' })
+const errors = ref({ equipmentName: '', customer: '', notes: '' })
 const serverError = ref('')
 const isSubmitting = ref(false)
 
 async function createOrder() {
   if (isSubmitting.value) return
   
-  errors.value = { title: '', siteId: '', description: '' }
+  errors.value = { equipmentName: '', customer: '', notes: '' }
   serverError.value = ''
   
   let isValid = true
 
   // Валидация
-  const cleanTitle = newOrder.value.title.trim()
-  if (cleanTitle.length < 5 || cleanTitle.length > 80) {
-    errors.value.title = 'Тема должна быть от 5 до 80 символов'
+  const eqNum = Number(newOrder.value.equipmentName)
+  if (isNaN(eqNum) || eqNum <= 0) {
+    errors.value.equipmentName = 'Укажите ID оборудования (число > 0)'
     isValid = false
   }
 
-  const siteIdNum = Number(newOrder.value.siteId)
-  if (isNaN(siteIdNum) || siteIdNum <= 0 || !Number.isInteger(siteIdNum)) {
-    errors.value.siteId = 'ID должен быть целым числом больше 0'
+  const custNum = Number(newOrder.value.customer)
+  if (isNaN(custNum) || custNum <= 0) {
+    errors.value.customer = 'Укажите ID заказчика (число > 0)'
     isValid = false
   }
 
-  const cleanDesc = newOrder.value.description.trim()
-  if (cleanDesc.length < 10 || cleanDesc.length > 500) {
-    errors.value.description = 'Описание должно быть от 10 до 500 символов'
+  const cleanDesc = newOrder.value.notes.trim()
+  if (cleanDesc.length < 10) {
+    errors.value.notes = 'Описание должно быть от 10 символов'
     isValid = false
   }
 
   if (!isValid) return
 
-  // Отправка на API (мок)
   isSubmitting.value = true
   try {
     await createTicket({
-      title: cleanTitle,
-      siteId: siteIdNum,
-      description: cleanDesc,
-      force500: false
+      equipmentName: eqNum,
+      customer: custNum,
+      assemblerId: Number(newOrder.value.assemblerId),
+      notes: cleanDesc
     })
     
-    newOrder.value = { title: '', siteId: '', description: '' }
     router.push('/')
   } catch (error) {
     serverError.value = error.message
@@ -66,23 +66,25 @@ async function createOrder() {
 
 <template>
   <section>
-    <h2>Добавление нового оборудования</h2>
+    <h2>Добавление нового заказа</h2>
     
     <form class="form" @submit.prevent="createOrder">
       
-      <label for="title">Наименование оборудования (5–80 символов)</label>
-      <input id="title" name="title" v-model="newOrder.title" autofocus>
-      <span class="error" v-if="errors.title">{{ errors.title }}</span>
+      <label for="equipmentName">Оборудование (ID, например: 1 — ТРМ-1)</label>
+      <input id="equipmentName" type="number" v-model.number="newOrder.equipmentName" autofocus>
+      <span class="error" v-if="errors.equipmentName">{{ errors.equipmentName }}</span>
 
-      <label for="siteId">Заказчик (ID, число > 0)</label>
-      <input id="siteId" name="siteId" type="number" v-model.number="newOrder.siteId">
-      <span class="error" v-if="errors.siteId">{{ errors.siteId }}</span>
+      <label for="customer">Заказчик (ID, например: 1 — Ромашка)</label>
+      <input id="customer" type="number" v-model.number="newOrder.customer">
+      <span class="error" v-if="errors.customer">{{ errors.customer }}</span>
 
-      <label for="description">Описание (10–500 символов)</label>
-      <textarea id="description" name="description" v-model="newOrder.description"></textarea>
-      <span class="error" v-if="errors.description">{{ errors.description }}</span>
+      <label for="assemblerId">ID Сборщика (1 — Иванов, 2 — Петров)</label>
+      <input id="assemblerId" type="number" v-model.number="newOrder.assemblerId">
 
-      <!-- Сообщение об ошибке от сервера -->
+      <label for="notes">Описание (мин. 10 символов)</label>
+      <textarea id="notes" v-model="newOrder.notes"></textarea>
+      <span class="error" v-if="errors.notes">{{ errors.notes }}</span>
+
       <div class="server-error" v-if="serverError">{{ serverError }}</div>
 
       <button type="submit" :disabled="isSubmitting">
