@@ -12,14 +12,18 @@ defineProps({
         <th>Оборудование</th>
         <th>Заказчик</th>
         <th>Статус</th>
+        <th>Сборщик</th>
+        <th>Примечания</th>
       </tr>
     </thead>
     <tbody>
       <tr v-for="order in items" :key="order.id">
         <td>{{ order.number }}</td>
-        <td>{{ order.title }}</td>
-        <td>{{ order.siteId }}</td>
-        <td>{{ order.status }}</td>
+        <td>{{ order.equipmentName || 'Не указано' }}</td>
+        <td>{{ order.customerName || 'Не указано' }}</td>
+        <td>{{ order.statusNameRu || 'Нет' }}</td>
+        <td>{{ order.assigneeName || 'Не назначен' }}</td>
+        <td>{{ order.notes }}</td>
       </tr>
     </tbody>
   </table>
