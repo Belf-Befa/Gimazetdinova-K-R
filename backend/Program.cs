@@ -1,15 +1,64 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
-using backend.Data;
 using Microsoft.AspNetCore.Mvc;
+using backend.Data;
+using backend.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Подключение к PostgreSQL
+// 1. Подключение к PostgreSQL (Issue 1.4)
 var connectionString = builder.Configuration.GetConnectionString("Default");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "Не задана строка подключения ConnectionStrings:Default. " +
+        "Выполните в папке backend: " +
+        "dotnet user-secrets set \"ConnectionStrings:Default\" " +
+        "\"Host=localhost;Port=5432;Database=course_assembly;Username=postgres;Password=ВАШ_ПАРОЛЬ\"");
+}
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-// Настройка контроллеров с единым форматом ошибок валидации (400)
+// 2. Настройка JWT (ЛР11)
+var jwtSettings = builder.Configuration.GetSection("Jwt");
+var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]!);
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = jwtSettings["Issuer"],
+        ValidAudience = jwtSettings["Audience"],
+        IssuerSigningKey = new SymmetricSecurityKey(key)
+    };
+});
+
+builder.Services.AddAuthorization();
+
+// Разрешаем запросы с фронтенда (Vite)
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
+// 3. Настройка контроллеров и ProblemDetails (Issue 1.3)
 builder.Services.AddControllers()
     .ConfigureApiBehaviorOptions(options =>
     {
@@ -28,7 +77,6 @@ builder.Services.AddControllers()
         };
     });
 
-// Глобальный обработчик ошибок (ProblemDetails)
 builder.Services.AddProblemDetails();
 
 builder.Services.AddEndpointsApiExplorer();
@@ -36,16 +84,21 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Глобальный перехватчик 500-х ошибок
+// 4. Автоматическое обновление паролей в базе (ЛР11)
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await DbSeeder.SeedPasswordsAsync(context);
+}
+
+// 5. Настройка пайплайна (Issue 1.3 + ЛР11)
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-    // В разработке не скрываем стектрейс, чтобы было проще отлаживать
 }
 else
 {
-    // В продакшене показываем безопасную ошибку
     app.UseExceptionHandler(errorApp =>
     {
         errorApp.Run(async context =>
@@ -62,7 +115,11 @@ else
 }
 
 app.MapGet("/health", () => Results.Ok("ok"));
-app.MapGet("/info", () => Results.Ok(new { name = "Учёт сборки оборудования API", environment = app.Environment.EnvironmentName, version = "ЛР7" }));
+app.MapGet("/info", () => Results.Ok(new { name = "Учёт сборки оборудования API", environment = app.Environment.EnvironmentName, version = "ЛР11" }));
+
+app.UseCors("AllowFrontend");
+app.UseAuthentication(); // Сначала проверяем, кто ты
+app.UseAuthorization();  // Потом проверяем, можно ли тебе
 
 app.MapControllers();
 

@@ -10,5 +10,6 @@ namespace backend.Dtos
         public string? StatusNameRu { get; set; }
         public DateTime CreatedAt { get; set; }
         public string? AssigneeName { get; set; }
+        public string? Notes { get; set; }
     }
 }

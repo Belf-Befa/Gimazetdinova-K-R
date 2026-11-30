@@ -3,11 +3,14 @@ using Microsoft.EntityFrameworkCore;
 using backend.Models;
 using backend.Data;
 using backend.Dtos;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace backend.Controllers
 {
     [ApiController]
     [Route("api/assembly")]
+    [Authorize]
     public class AssemblyController : ControllerBase
     {
         private readonly AppDbContext _context;
@@ -23,6 +26,7 @@ namespace backend.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "admin,editor,reader")]
         public async Task<IActionResult> GetList()
         {
             var items = await _context.Assemblies
@@ -30,7 +34,7 @@ namespace backend.Controllers
                 .Include(a => a.EquipmentModel)
                 .Include(a => a.CustomerNavigation)
                 .Include(a => a.StatusNavigation)
-                .Include(a => a.Assignee)
+                .Include(a => a.AssemblerNavigation) // <--- ВЫВОДИМ ИМЯ СБОРЩИКА
                 .OrderByDescending(a => a.CreatedAt)
                 .Select(a => new AssemblyListItemResponse
                 {
@@ -39,7 +43,6 @@ namespace backend.Controllers
                     EquipmentName = a.EquipmentModel != null ? a.EquipmentModel.Name : "Не указано",
                     CustomerName = a.CustomerNavigation != null ? a.CustomerNavigation.Name : "Не указано",
                     StatusCode = a.StatusNavigation != null ? a.StatusNavigation.Name : "Нет",
-                    // Мапим английский код статуса в русское название для фронта
                     StatusNameRu = a.StatusNavigation != null 
                         ? (a.StatusNavigation.Name == "New" ? "Не начато" :
                            a.StatusNavigation.Name == "InProgress" ? "Сборка" :
@@ -47,7 +50,8 @@ namespace backend.Controllers
                            a.StatusNavigation.Name == "Cancelled" ? "Переделка/доработка" : a.StatusNavigation.Name)
                         : "Нет",
                     CreatedAt = a.CreatedAt,
-                    AssigneeName = a.Assignee != null ? a.Assignee.Name : null
+                    AssigneeName = a.AssemblerNavigation != null ? a.AssemblerNavigation.Name : null,
+                    Notes = a.Notes
                 })
                 .ToListAsync();
 
@@ -55,6 +59,7 @@ namespace backend.Controllers
         }
 
         [HttpGet("{id:int}")]
+        [Authorize(Roles = "admin,editor,reader")]
         public async Task<IActionResult> GetById(int id)
         {
             var item = await _context.Assemblies.FindAsync(id);
@@ -65,10 +70,9 @@ namespace backend.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "admin")]
         public async Task<IActionResult> Create([FromBody] CreateAssemblyRequest request)
         {
-            // ModelState проверяется автоматически благодаря [ApiController]
-            
             if (!await _context.EquipmentModels.AnyAsync(e => e.Id == request.EquipmentName))
                 return Problem(statusCode: 400, title: $"Оборудование с id={request.EquipmentName} не найдено");
             
@@ -78,22 +82,29 @@ namespace backend.Controllers
             if (request.Electrician.HasValue &&
                 !await _context.Electricians.AnyAsync(e => e.Id == request.Electrician.Value))
                 return Problem(statusCode: 400, title: $"Электрик с id={request.Electrician} не найден");
+            
+            // Проверяем, что сборщик существует (если передан)
+            if (request.AssemblerId.HasValue && 
+                !await _context.Assemblers.AnyAsync(a => a.Id == request.AssemblerId.Value))
+                return Problem(statusCode: 400, title: $"Сборщик с id={request.AssemblerId} не найден");
 
-            var maxNumber = await _context.Assemblies.MaxAsync(a => (int?)a.Number) ?? 100; // Начинаем с 101, если пусто
+            var maxNumber = await _context.Assemblies.MaxAsync(a => (int?)a.Number) ?? 100;
 
             var item = new Assembly
             {
                 Number = maxNumber + 1,
                 EquipmentName = request.EquipmentName,
                 Customer = request.Customer,
-                Status = StatusNew, // 1 = New
+                Status = StatusNew,
                 OrderDate = request.OrderDate ?? DateTime.UtcNow,
                 PlannedStart = request.PlannedStart,
                 PlannedShipment = request.PlannedShipment,
                 Electrician = request.Electrician,
                 SerialNumber = request.SerialNumber,
                 Notes = request.Notes,
-                CreatedAt = DateTime.UtcNow
+                AssemblerId = request.AssemblerId, // <--- СОХРАНЯЕМ НАЗНАЧЕННОГО СБОРЩИКА
+                CreatedAt = DateTime.UtcNow,
+                CreatedByUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!) // <--- СОХРАНЯЕМ АВТОРА
             };
 
             _context.Assemblies.Add(item);
@@ -102,29 +113,47 @@ namespace backend.Controllers
             return CreatedAtAction(nameof(GetById), new { id = item.Id }, ToResponse(item));
         }
 
-        [HttpPatch("{id:int}/assignee")]
-        public async Task<IActionResult> UpdateAssignee(int id, [FromBody] UpdateAssigneeRequest request)
+        [HttpPatch("{id:int}/assembler")]
+        [Authorize(Roles = "admin,editor")]
+        public async Task<IActionResult> UpdateAssembler(int id, [FromBody] UpdateAssemblerRequest request)
         {
             var item = await _context.Assemblies.FindAsync(id);
             if (item == null) 
                 return Problem(statusCode: 404, title: $"Заявка с id={id} не найдена");
 
-            if (!await _context.Users.AnyAsync(u => u.Id == request.AssigneeUserId))
-                return Problem(statusCode: 400, title: $"Пользователь с id={request.AssigneeUserId} не найден");
+            if (!await _context.Assemblers.AnyAsync(a => a.Id == request.AssemblerId))
+                return Problem(statusCode: 400, title: $"Сборщик с id={request.AssemblerId} не найден");
 
-            item.AssigneeUserId = request.AssigneeUserId;
+            item.AssemblerId = request.AssemblerId;
             await _context.SaveChangesAsync();
 
             return Ok(ToResponse(item));
         }
 
         [HttpPatch("{id:int}/status")]
+        [Authorize(Roles = "admin,editor,reader")]
         public async Task<IActionResult> UpdateStatus(int id, [FromBody] UpdateStatusRequest request)
         {
-            var item = await _context.Assemblies.FindAsync(id);
+            var item = await _context.Assemblies
+                .Include(a => a.AssemblerNavigation)
+                .FirstOrDefaultAsync(a => a.Id == id);
+            
             if (item == null) 
                 return Problem(statusCode: 404, title: $"Заявка с id={id} не найдена");
 
+            var userRole = User.FindFirstValue(ClaimTypes.Role);
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            int.TryParse(userIdStr, out int currentUserId);
+
+            // ЛОГИКА ЛР11: Читатель (сборщик) может менять статус только своего заказа
+            if (userRole == "reader")
+            {
+                if (item.AssemblerNavigation == null || item.AssemblerNavigation.UserId != currentUserId)
+                {
+                    return Problem(statusCode: 403, title: "Вы не назначены сборщиком на этот заказ и не можете менять его статус");
+                }
+            }
+            
             var statusExists = await _context.Statuses.AnyAsync(s => s.Id == request.Status);
             if (!statusExists)
                 return Problem(statusCode: 400, title: $"Статус с id={request.Status} не существует в справочнике");
@@ -134,8 +163,9 @@ namespace backend.Controllers
             if (current == StatusClosed || current == StatusCancelled)
                 return Problem(statusCode: 409, title: "Заявка в терминальном статусе, изменение запрещено");
 
-            if (request.Status == StatusInProgress && item.AssigneeUserId == null)
-                return Problem(statusCode: 409, title: "Нельзя перевести в InProgress без назначенного исполнителя");
+            // Проверка на наличие сборщика перед переводом в работу
+            if (request.Status == StatusInProgress && item.AssemblerId == null)
+                return Problem(statusCode: 409, title: "Нельзя перевести в InProgress без назначенного сборщика");
 
             if (request.Status == StatusClosed && current != StatusInProgress)
                 return Problem(statusCode: 409, title: "В Closed можно перевести только из InProgress");
@@ -169,7 +199,7 @@ namespace backend.Controllers
             DisassemblyInfo = a.DisassemblyInfo,
             CreatedAt = a.CreatedAt,
             CreatedByUserId = a.CreatedByUserId,
-            AssigneeUserId = a.AssigneeUserId
+            AssemblerId = a.AssemblerId
         };
     }
 }

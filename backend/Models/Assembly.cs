@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic; // нужно для List<>
+using System.Collections.Generic;
 
 namespace backend.Models
 {
@@ -17,20 +17,23 @@ namespace backend.Models
         public DateTime? PlannedShipment { get; set; }
         public DateTime? ActualShipment { get; set; }
         public int? Electrician { get; set; }
+        
+        public int? AssemblerId { get; set; } // <--- БЫЛО AssigneeUserId
+        
         public int? SerialNumber { get; set; }
         public string? Notes { get; set; }
         public string? PackagingInfo { get; set; }
         public string? DisassemblyInfo { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public int? CreatedByUserId { get; set; }
-        public int? AssigneeUserId { get; set; }
 
-        // Навигационные свойства
+        // --- НАВИГАЦИОННЫЕ СВОЙСТВА ---
         public EquipmentModel? EquipmentModel { get; set; }
         public Customer? CustomerNavigation { get; set; }
         public Status? StatusNavigation { get; set; }
         public Electrician? ElectricianNavigation { get; set; }
         public User? CreatedBy { get; set; }
-        public User? Assignee { get; set; }
+        
+        public Assembler? AssemblerNavigation { get; set; } // <--- БЫЛО Assignee
     }
 }

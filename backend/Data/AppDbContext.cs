@@ -13,6 +13,7 @@ namespace backend.Data
         public DbSet<EquipmentModel> EquipmentModels { get; set; }
         public DbSet<Customer> Customers { get; set; }
         public DbSet<Electrician> Electricians { get; set; }
+        public DbSet<Assembler> Assemblers { get; set; } // <--- ДОБАВИЛИ
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -30,13 +31,15 @@ namespace backend.Data
             modelBuilder.Entity<Assembly>().Property(a => a.PlannedShipment).HasColumnName("planned_shipment");
             modelBuilder.Entity<Assembly>().Property(a => a.ActualShipment).HasColumnName("actual_shipment");
             modelBuilder.Entity<Assembly>().Property(a => a.Electrician).HasColumnName("electrician");
+            
+            modelBuilder.Entity<Assembly>().Property(a => a.AssemblerId).HasColumnName("assembler_id"); // <--- БЫЛО assignee_user_id
+            
             modelBuilder.Entity<Assembly>().Property(a => a.SerialNumber).HasColumnName("serial_number");
             modelBuilder.Entity<Assembly>().Property(a => a.Notes).HasColumnName("notes");
             modelBuilder.Entity<Assembly>().Property(a => a.PackagingInfo).HasColumnName("packaging_info");
             modelBuilder.Entity<Assembly>().Property(a => a.DisassemblyInfo).HasColumnName("disassembly_info");
             modelBuilder.Entity<Assembly>().Property(a => a.CreatedAt).HasColumnName("created_at");
             modelBuilder.Entity<Assembly>().Property(a => a.CreatedByUserId).HasColumnName("created_by_user_id");
-            modelBuilder.Entity<Assembly>().Property(a => a.AssigneeUserId).HasColumnName("assignee_user_id");
 
             // statuses
             modelBuilder.Entity<Status>().ToTable("statuses");
@@ -68,7 +71,13 @@ namespace backend.Data
             modelBuilder.Entity<Electrician>().Property(e => e.Id).HasColumnName("id");
             modelBuilder.Entity<Electrician>().Property(e => e.Name).HasColumnName("name");
 
-            // Настройка связей (JSON)
+            // assemblers (новый справочник)
+            modelBuilder.Entity<Assembler>().ToTable("assemblers");
+            modelBuilder.Entity<Assembler>().Property(a => a.Id).HasColumnName("id");
+            modelBuilder.Entity<Assembler>().Property(a => a.Name).HasColumnName("name");
+            modelBuilder.Entity<Assembler>().Property(a => a.UserId).HasColumnName("user_id");
+
+            // --- НАСТРОЙКА СВЯЗЕЙ (JOIN) ---
             modelBuilder.Entity<Assembly>()
                 .HasOne(a => a.EquipmentModel)
                 .WithMany()
@@ -95,9 +104,9 @@ namespace backend.Data
                 .HasForeignKey(a => a.CreatedByUserId);
 
             modelBuilder.Entity<Assembly>()
-                .HasOne(a => a.Assignee)
+                .HasOne(a => a.AssemblerNavigation) // <--- БЫЛО Assignee
                 .WithMany()
-                .HasForeignKey(a => a.AssigneeUserId);
+                .HasForeignKey(a => a.AssemblerId); // <--- БЫЛО AssigneeUserId
         }
     }
 }

@@ -18,6 +18,9 @@ namespace backend.Dtos
 
         [Range(1, int.MaxValue, ErrorMessage = "electrician должен быть > 0, если указан")]
         public int? Electrician { get; set; }
+        
+        [Range(1, int.MaxValue, ErrorMessage = "assemblerId должен быть > 0, если указан")]
+        public int? AssemblerId { get; set; } // <--- ДОБАВИЛИ
 
         public int? SerialNumber { get; set; }
 

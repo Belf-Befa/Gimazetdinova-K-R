@@ -20,6 +20,7 @@ namespace backend.Dtos
         public string? DisassemblyInfo { get; set; }
         public DateTime CreatedAt { get; set; }
         public int? CreatedByUserId { get; set; }
-        public int? AssigneeUserId { get; set; }
+        
+        public int? AssemblerId { get; set; } // <--- БЫЛО AssigneeUserId
     }
 }
