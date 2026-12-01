@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using backend.Models;
 using backend.Data;
 using backend.Dtos;
+using Npgsql;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 
@@ -108,7 +109,14 @@ namespace backend.Controllers
             };
 
             _context.Assemblies.Add(item);
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: "23505" })
+            {
+                return Problem(statusCode: 409, title: "Запись с таким номером уже существует");
+            }
 
             return CreatedAtAction(nameof(GetById), new { id = item.Id }, ToResponse(item));
         }
