@@ -84,13 +84,6 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// 4. Автоматическое обновление паролей в базе (ЛР11)
-using (var scope = app.Services.CreateScope())
-{
-    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await DbSeeder.SeedPasswordsAsync(context);
-}
-
 // 5. Настройка пайплайна (Issue 1.3 + ЛР11)
 if (app.Environment.IsDevelopment())
 {
