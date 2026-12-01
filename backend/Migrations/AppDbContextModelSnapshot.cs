@@ -57,15 +57,15 @@ namespace backend.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime?>("ActualEnd")
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamptz")
                         .HasColumnName("actual_end");
 
                     b.Property<DateTime?>("ActualShipment")
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamptz")
                         .HasColumnName("actual_shipment");
 
                     b.Property<DateTime?>("ActualStart")
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamptz")
                         .HasColumnName("actual_start");
 
                     b.Property<int?>("AssemblerId")
@@ -73,7 +73,7 @@ namespace backend.Migrations
                         .HasColumnName("assembler_id");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamptz")
                         .HasColumnName("created_at");
 
                     b.Property<int?>("CreatedByUserId")
@@ -105,7 +105,7 @@ namespace backend.Migrations
                         .HasColumnName("number");
 
                     b.Property<DateTime?>("OrderDate")
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("date")
                         .HasColumnName("order_date");
 
                     b.Property<string>("PackagingInfo")
@@ -113,11 +113,11 @@ namespace backend.Migrations
                         .HasColumnName("packaging_info");
 
                     b.Property<DateTime?>("PlannedShipment")
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamptz")
                         .HasColumnName("planned_shipment");
 
                     b.Property<DateTime?>("PlannedStart")
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamptz")
                         .HasColumnName("planned_start");
 
                     b.Property<int?>("SerialNumber")
@@ -236,7 +236,7 @@ namespace backend.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamptz")
                         .HasColumnName("created_at");
 
                     b.Property<string>("Email")
