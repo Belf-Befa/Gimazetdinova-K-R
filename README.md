@@ -40,4 +40,38 @@ Health: http://localhost:5000/health
    `dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=course_assembly;Username=postgres;Password=ВАШ_ПАРОЛЬ"`
 
 4. Запустить API:
-   `dotnet run`
+   `cd backend`  
+   `dotnet restore`  
+   `dotnet run`  
+
+5. Запустить Vue 3:
+   `cd frontend`   
+   `npm install`  
+   `npm run dev`  
+   Открыть http://localhost:5173
+
+## Учебные логины и пароли:
+
+Пароль для всех: `Passw0rd!`  
+
+Администратор: `admin@example.com`  
+Редактор: `editor@example.com`  
+Сборщики: `ivanov@example.com`, `petrov@example.com`  
+
+## Проверочный сценарий
+
+1. Войдите в UI как `admin@example.com`.
+
+2. Создайте заказ (например, Оборудование: 1, Заказчик: 1, Сборщик: 1, Описание: "Проверочный сценарий").
+
+3. Запомните номер заказа (ID) в таблице.
+
+4. Войдите как `ivanov@example.com`. Измените статус созданного заказа на "Сборка" (через API или UI).
+
+5. Убедитесь, что статус изменился.
+
+6. Перезапустите сервер backend (Ctrl+C и dotnet run). Обновите страницу. Заказ и его статус должны сохраниться.
+
+## Известные ограничения
+
+Смотрите `docs/known-defects.md`.
