@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -34,11 +35,10 @@ namespace backend.Controllers
                 return Problem(statusCode: 401, title: "Неверный email или пароль");
             }
 
-            // ВРЕМЕННО: если в базе лежит слово "hash", мы его пропускаем (для теста).
-            // Позже мы заменим это на настоящую проверку BCrypt.
-            bool isPasswordValid = user.PasswordHash == "hash" || BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash);
+            var hasher = new PasswordHasher<object>();
+            var result = hasher.VerifyHashedPassword(new object(), user.PasswordHash, request.Password);
 
-            if (!isPasswordValid)
+            if (result == PasswordVerificationResult.Failed)
             {
                 return Problem(statusCode: 401, title: "Неверный email или пароль");
             }
