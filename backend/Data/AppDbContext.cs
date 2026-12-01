@@ -15,38 +15,48 @@ namespace backend.Data
         public DbSet<Electrician> Electricians { get; set; }
         public DbSet<Assembler> Assemblers { get; set; } // <--- ДОБАВИЛИ
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+                protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // assembly
-            modelBuilder.Entity<Assembly>().ToTable("assembly");
-            modelBuilder.Entity<Assembly>().Property(a => a.Id).HasColumnName("id");
-            modelBuilder.Entity<Assembly>().Property(a => a.Number).HasColumnName("number");
-            modelBuilder.Entity<Assembly>().Property(a => a.EquipmentName).HasColumnName("equipment_name");
-            modelBuilder.Entity<Assembly>().Property(a => a.OrderDate).HasColumnName("order_date");
-            modelBuilder.Entity<Assembly>().Property(a => a.Customer).HasColumnName("customer");
-            modelBuilder.Entity<Assembly>().Property(a => a.Status).HasColumnName("status");
-            modelBuilder.Entity<Assembly>().Property(a => a.PlannedStart).HasColumnName("planned_start");
-            modelBuilder.Entity<Assembly>().Property(a => a.ActualStart).HasColumnName("actual_start");
-            modelBuilder.Entity<Assembly>().Property(a => a.ActualEnd).HasColumnName("actual_end");
-            modelBuilder.Entity<Assembly>().Property(a => a.PlannedShipment).HasColumnName("planned_shipment");
-            modelBuilder.Entity<Assembly>().Property(a => a.ActualShipment).HasColumnName("actual_shipment");
-            modelBuilder.Entity<Assembly>().Property(a => a.Electrician).HasColumnName("electrician");
-            
-            modelBuilder.Entity<Assembly>().Property(a => a.AssemblerId).HasColumnName("assembler_id"); // <--- БЫЛО assignee_user_id
-            
-            modelBuilder.Entity<Assembly>().Property(a => a.SerialNumber).HasColumnName("serial_number");
-            modelBuilder.Entity<Assembly>().Property(a => a.Notes).HasColumnName("notes");
-            modelBuilder.Entity<Assembly>().Property(a => a.PackagingInfo).HasColumnName("packaging_info");
-            modelBuilder.Entity<Assembly>().Property(a => a.DisassemblyInfo).HasColumnName("disassembly_info");
-            modelBuilder.Entity<Assembly>().Property(a => a.CreatedAt).HasColumnName("created_at");
-            modelBuilder.Entity<Assembly>().Property(a => a.CreatedByUserId).HasColumnName("created_by_user_id");
+            // --- НАСТРОЙКА assembly ---
+            modelBuilder.Entity<Assembly>(e =>
+            {
+                e.ToTable("assembly");
+                e.HasKey(a => a.Id).HasName("assembly_pkey");
+                e.Property(a => a.Id).HasColumnName("id");
+                e.Property(a => a.Number).HasColumnName("number");
+                e.Property(a => a.EquipmentName).HasColumnName("equipment_name");
+                e.Property(a => a.OrderDate).HasColumnName("order_date");
+                e.Property(a => a.Customer).HasColumnName("customer");
+                e.Property(a => a.Status).HasColumnName("status");
+                e.Property(a => a.PlannedStart).HasColumnName("planned_start");
+                e.Property(a => a.ActualStart).HasColumnName("actual_start");
+                e.Property(a => a.ActualEnd).HasColumnName("actual_end");
+                e.Property(a => a.PlannedShipment).HasColumnName("planned_shipment");
+                e.Property(a => a.ActualShipment).HasColumnName("actual_shipment");
+                e.Property(a => a.Electrician).HasColumnName("electrician");
+                e.Property(a => a.AssemblerId).HasColumnName("assembler_id"); // Новое поле
+                e.Property(a => a.SerialNumber).HasColumnName("serial_number");
+                e.Property(a => a.Notes).HasColumnName("notes");
+                e.Property(a => a.PackagingInfo).HasColumnName("packaging_info");
+                e.Property(a => a.DisassemblyInfo).HasColumnName("disassembly_info");
+                e.Property(a => a.CreatedAt).HasColumnName("created_at");
+                e.Property(a => a.CreatedByUserId).HasColumnName("created_by_user_id");
 
-            // statuses
+                // Связи (Foreign Keys)
+                e.HasOne(a => a.EquipmentModel).WithMany().HasForeignKey(a => a.EquipmentName).OnDelete(DeleteBehavior.Restrict);
+                e.HasOne(a => a.CustomerNavigation).WithMany().HasForeignKey(a => a.Customer).OnDelete(DeleteBehavior.Restrict);
+                e.HasOne(a => a.StatusNavigation).WithMany().HasForeignKey(a => a.Status).OnDelete(DeleteBehavior.Restrict);
+                e.HasOne(a => a.ElectricianNavigation).WithMany().HasForeignKey(a => a.Electrician).OnDelete(DeleteBehavior.Restrict);
+                e.HasOne(a => a.CreatedBy).WithMany().HasForeignKey(a => a.CreatedByUserId).OnDelete(DeleteBehavior.Restrict);
+                e.HasOne(a => a.AssemblerNavigation).WithMany().HasForeignKey(a => a.AssemblerId).OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // --- НАСТРОЙКА statuses ---
             modelBuilder.Entity<Status>().ToTable("statuses");
             modelBuilder.Entity<Status>().Property(s => s.Id).HasColumnName("id");
             modelBuilder.Entity<Status>().Property(s => s.Name).HasColumnName("name");
 
-            // users
+            // --- НАСТРОЙКА users ---
             modelBuilder.Entity<User>().ToTable("users");
             modelBuilder.Entity<User>().Property(u => u.Id).HasColumnName("id");
             modelBuilder.Entity<User>().Property(u => u.Email).HasColumnName("email");
@@ -55,58 +65,28 @@ namespace backend.Data
             modelBuilder.Entity<User>().Property(u => u.Role).HasColumnName("role");
             modelBuilder.Entity<User>().Property(u => u.CreatedAt).HasColumnName("created_at");
 
-            // equipment_models
+            // --- НАСТРОЙКА equipment_models ---
             modelBuilder.Entity<EquipmentModel>().ToTable("equipment_models");
             modelBuilder.Entity<EquipmentModel>().Property(e => e.Id).HasColumnName("id");
             modelBuilder.Entity<EquipmentModel>().Property(e => e.CategoryId).HasColumnName("category_id");
             modelBuilder.Entity<EquipmentModel>().Property(e => e.Name).HasColumnName("name");
 
-            // customers
+            // --- НАСТРОЙКА customers ---
             modelBuilder.Entity<Customer>().ToTable("customers");
             modelBuilder.Entity<Customer>().Property(c => c.Id).HasColumnName("id");
             modelBuilder.Entity<Customer>().Property(c => c.Name).HasColumnName("name");
 
-            // electricians
+            // --- НАСТРОЙКА electricians ---
             modelBuilder.Entity<Electrician>().ToTable("electricians");
             modelBuilder.Entity<Electrician>().Property(e => e.Id).HasColumnName("id");
             modelBuilder.Entity<Electrician>().Property(e => e.Name).HasColumnName("name");
 
-            // assemblers (новый справочник)
+            // --- НАСТРОЙКА assemblers ---
             modelBuilder.Entity<Assembler>().ToTable("assemblers");
             modelBuilder.Entity<Assembler>().Property(a => a.Id).HasColumnName("id");
             modelBuilder.Entity<Assembler>().Property(a => a.Name).HasColumnName("name");
             modelBuilder.Entity<Assembler>().Property(a => a.UserId).HasColumnName("user_id");
-
-            // --- НАСТРОЙКА СВЯЗЕЙ (JOIN) ---
-            modelBuilder.Entity<Assembly>()
-                .HasOne(a => a.EquipmentModel)
-                .WithMany()
-                .HasForeignKey(a => a.EquipmentName);
-
-            modelBuilder.Entity<Assembly>()
-                .HasOne(a => a.CustomerNavigation)
-                .WithMany()
-                .HasForeignKey(a => a.Customer);
-
-            modelBuilder.Entity<Assembly>()
-                .HasOne(a => a.StatusNavigation)
-                .WithMany()
-                .HasForeignKey(a => a.Status);
-
-            modelBuilder.Entity<Assembly>()
-                .HasOne(a => a.ElectricianNavigation)
-                .WithMany()
-                .HasForeignKey(a => a.Electrician);
-
-            modelBuilder.Entity<Assembly>()
-                .HasOne(a => a.CreatedBy)
-                .WithMany()
-                .HasForeignKey(a => a.CreatedByUserId);
-
-            modelBuilder.Entity<Assembly>()
-                .HasOne(a => a.AssemblerNavigation) // <--- БЫЛО Assignee
-                .WithMany()
-                .HasForeignKey(a => a.AssemblerId); // <--- БЫЛО AssigneeUserId
+            modelBuilder.Entity<Assembler>().HasOne(a => a.User).WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.SetNull);
         }
     }
 }
