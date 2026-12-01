@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Diagnostics;
 using backend.Data;
 using backend.Models;
 
@@ -84,27 +85,35 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// 5. Настройка пайплайна (Issue 1.3 + ЛР11)
+// Глобальный обработчик ошибок (Issue 1.7)
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        var feature = context.Features.Get<IExceptionHandlerPathFeature>();
+        var logger = context.RequestServices.GetRequiredService<ILoggerFactory>()
+            .CreateLogger("UnhandledException");
+        
+        // Логируем одну понятную строку на сервере
+        logger.LogError("Request failed; path={Path}; error={Error}",
+            feature?.Path, feature?.Error.GetType().Name);
+
+        // Клиенту отдаем безопасный ProblemDetails без stack trace
+        context.Response.StatusCode = 500;
+        context.Response.ContentType = "application/problem+json";
+        await context.Response.WriteAsJsonAsync(new ProblemDetails
+        {
+            Status = 500,
+            Title = "Не удалось обработать запрос. Обратитесь к администратору.",
+        });
+    });
+});
+
+// Swagger только в разработке
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-}
-else
-{
-    app.UseExceptionHandler(errorApp =>
-    {
-        errorApp.Run(async context =>
-        {
-            context.Response.StatusCode = 500;
-            context.Response.ContentType = "application/problem+json";
-            await context.Response.WriteAsJsonAsync(new ProblemDetails
-            {
-                Status = 500,
-                Title = "Не удалось обработать запрос. Обратитесь к администратору.",
-            });
-        });
-    });
 }
 
 app.MapGet("/health", () => Results.Ok("ok"));
