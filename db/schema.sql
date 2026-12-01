@@ -16,7 +16,7 @@ CREATE TABLE users (
     password_hash VARCHAR(255) NOT NULL,
     name VARCHAR(100) NOT NULL,
     role VARCHAR(20) NOT NULL CHECK (role IN ('admin', 'editor', 'reader')),
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- 2. Справочник (категории оборудования)
@@ -63,7 +63,7 @@ CREATE TABLE assembly (
     id SERIAL PRIMARY KEY,
     number INT,
     equipment_name INT REFERENCES equipment_models(id),
-    order_date TIMESTAMPTZ,
+    order_date DATE,
     customer INT REFERENCES customers(id),
     status INT REFERENCES statuses(id),
     planned_start TIMESTAMPTZ,
@@ -77,7 +77,7 @@ CREATE TABLE assembly (
     notes TEXT,
     packaging_info VARCHAR(255),
     disassembly_info VARCHAR(255),
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     created_by_user_id INT REFERENCES users(id),
     assignee_user_id INT REFERENCES users(id) -- Оставлено для обратной совместимости, не используется
 );
