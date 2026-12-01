@@ -1,10 +1,10 @@
 -- 1. Пользователи
--- Пароль для всех: Passw0rd! (DbSeeder заменит 'hash' на настоящий BCrypt-хэш при запуске)
+-- Пароль для всех: Passw0rd! (хэши сгенерированы через ASP.NET Identity PasswordHasher)
 INSERT INTO users (email, password_hash, name, role) VALUES 
-('admin@example.com',  'hash', 'Администратор', 'admin'),
-('editor@example.com', 'hash', 'Редактор', 'editor'),
-('ivanov@example.com', 'hash', 'Иванов Иван', 'reader'),
-('petrov@example.com', 'hash', 'Петров Петр', 'reader')
+('admin@example.com',  'AQAAAAIAAYagAAAAEE6EXNrxI4KjYo8qi6RGCLCkX1eF/2sZqMizzwignPzKWbbcSQp1QJBaUVkdegahCg==', 'Администратор', 'admin'),
+('editor@example.com', 'AQAAAAIAAYagAAAAEE6EXNrxI4KjYo8qi6RGCLCkX1eF/2sZqMizzwignPzKWbbcSQp1QJBaUVkdegahCg==', 'Редактор', 'editor'),
+('ivanov@example.com', 'AQAAAAIAAYagAAAAEE6EXNrxI4KjYo8qi6RGCLCkX1eF/2sZqMizzwignPzKWbbcSQp1QJBaUVkdegahCg==', 'Иванов Иван', 'reader'),
+('petrov@example.com', 'AQAAAAIAAYagAAAAEE6EXNrxI4KjYo8qi6RGCLCkX1eF/2sZqMizzwignPzKWbbcSQp1QJBaUVkdegahCg==', 'Петров Петр', 'reader')
 ON CONFLICT (email) DO NOTHING;
 
 -- 2. Категории и модели оборудования
