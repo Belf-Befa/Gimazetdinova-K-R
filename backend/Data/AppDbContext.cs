@@ -13,9 +13,9 @@ namespace backend.Data
         public DbSet<EquipmentModel> EquipmentModels { get; set; }
         public DbSet<Customer> Customers { get; set; }
         public DbSet<Electrician> Electricians { get; set; }
-        public DbSet<Assembler> Assemblers { get; set; } // <--- ДОБАВИЛИ
+        public DbSet<Assembler> Assemblers { get; set; }
 
-                protected override void OnModelCreating(ModelBuilder modelBuilder)
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // --- НАСТРОЙКА assembly ---
             modelBuilder.Entity<Assembly>(e =>
@@ -25,21 +25,21 @@ namespace backend.Data
                 e.Property(a => a.Id).HasColumnName("id");
                 e.Property(a => a.Number).HasColumnName("number");
                 e.Property(a => a.EquipmentName).HasColumnName("equipment_name");
-                e.Property(a => a.OrderDate).HasColumnName("order_date");
+                e.Property(a => a.OrderDate).HasColumnName("order_date").HasColumnType("date");
                 e.Property(a => a.Customer).HasColumnName("customer");
                 e.Property(a => a.Status).HasColumnName("status");
-                e.Property(a => a.PlannedStart).HasColumnName("planned_start");
-                e.Property(a => a.ActualStart).HasColumnName("actual_start");
-                e.Property(a => a.ActualEnd).HasColumnName("actual_end");
-                e.Property(a => a.PlannedShipment).HasColumnName("planned_shipment");
-                e.Property(a => a.ActualShipment).HasColumnName("actual_shipment");
+                e.Property(a => a.PlannedStart).HasColumnName("planned_start").HasColumnType("timestamptz");
+                e.Property(a => a.ActualStart).HasColumnName("actual_start").HasColumnType("timestamptz");
+                e.Property(a => a.ActualEnd).HasColumnName("actual_end").HasColumnType("timestamptz");
+                e.Property(a => a.PlannedShipment).HasColumnName("planned_shipment").HasColumnType("timestamptz");
+                e.Property(a => a.ActualShipment).HasColumnName("actual_shipment").HasColumnType("timestamptz");
                 e.Property(a => a.Electrician).HasColumnName("electrician");
-                e.Property(a => a.AssemblerId).HasColumnName("assembler_id"); // Новое поле
+                e.Property(a => a.AssemblerId).HasColumnName("assembler_id");
                 e.Property(a => a.SerialNumber).HasColumnName("serial_number");
                 e.Property(a => a.Notes).HasColumnName("notes");
                 e.Property(a => a.PackagingInfo).HasColumnName("packaging_info");
                 e.Property(a => a.DisassemblyInfo).HasColumnName("disassembly_info");
-                e.Property(a => a.CreatedAt).HasColumnName("created_at");
+                e.Property(a => a.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz").IsRequired();
                 e.Property(a => a.CreatedByUserId).HasColumnName("created_by_user_id");
 
                 // Связи (Foreign Keys)
@@ -63,7 +63,7 @@ namespace backend.Data
             modelBuilder.Entity<User>().Property(u => u.PasswordHash).HasColumnName("password_hash");
             modelBuilder.Entity<User>().Property(u => u.Name).HasColumnName("name");
             modelBuilder.Entity<User>().Property(u => u.Role).HasColumnName("role");
-            modelBuilder.Entity<User>().Property(u => u.CreatedAt).HasColumnName("created_at");
+            modelBuilder.Entity<User>().Property(u => u.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz").IsRequired();
 
             // --- НАСТРОЙКА equipment_models ---
             modelBuilder.Entity<EquipmentModel>().ToTable("equipment_models");
