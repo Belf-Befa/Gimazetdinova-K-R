@@ -92,9 +92,9 @@ namespace backend.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("electrician");
 
-                    b.Property<int?>("EquipmentName")
+                    b.Property<int?>("EquipmentId")
                         .HasColumnType("integer")
-                        .HasColumnName("equipment_name");
+                        .HasColumnName("equipment_id");
 
                     b.Property<string>("Notes")
                         .HasColumnType("text")
@@ -139,7 +139,7 @@ namespace backend.Migrations
 
                     b.HasIndex("Electrician");
 
-                    b.HasIndex("EquipmentName");
+                    b.HasIndex("EquipmentId");
 
                     b.HasIndex("Status");
 
@@ -298,7 +298,7 @@ namespace backend.Migrations
 
                     b.HasOne("backend.Models.EquipmentModel", "EquipmentModel")
                         .WithMany()
-                        .HasForeignKey("EquipmentName")
+                        .HasForeignKey("EquipmentId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("backend.Models.Status", "StatusNavigation")

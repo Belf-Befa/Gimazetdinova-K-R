@@ -4,7 +4,7 @@ namespace backend.Dtos
     {
         public int Id { get; set; }
         public int? Number { get; set; }
-        public int? EquipmentName { get; set; }
+        public int? EquipmentId { get; set; }
         public DateTime? OrderDate { get; set; }
         public int? Customer { get; set; }
         public int? Status { get; set; }
@@ -21,6 +21,6 @@ namespace backend.Dtos
         public DateTime CreatedAt { get; set; }
         public int? CreatedByUserId { get; set; }
         
-        public int? AssemblerId { get; set; } // <--- БЫЛО AssigneeUserId
+        public int? AssemblerId { get; set; }
     }
 }

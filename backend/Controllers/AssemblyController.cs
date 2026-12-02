@@ -35,7 +35,7 @@ namespace backend.Controllers
                 .Include(a => a.EquipmentModel)
                 .Include(a => a.CustomerNavigation)
                 .Include(a => a.StatusNavigation)
-                .Include(a => a.AssemblerNavigation) // <--- ВЫВОДИМ ИМЯ СБОРЩИКА
+                .Include(a => a.AssemblerNavigation)
                 .OrderByDescending(a => a.CreatedAt)
                 .Select(a => new AssemblyListItemResponse
                 {
@@ -74,8 +74,8 @@ namespace backend.Controllers
         [Authorize(Roles = "admin")]
         public async Task<IActionResult> Create([FromBody] CreateAssemblyRequest request)
         {
-            if (!await _context.EquipmentModels.AnyAsync(e => e.Id == request.EquipmentName))
-                return Problem(statusCode: 400, title: $"Оборудование с id={request.EquipmentName} не найдено");
+            if (!await _context.EquipmentModels.AnyAsync(e => e.Id == request.EquipmentId))
+                return Problem(statusCode: 400, title: $"Оборудование с id={request.EquipmentId} не найдено");
             
             if (!await _context.Customers.AnyAsync(c => c.Id == request.Customer))
                 return Problem(statusCode: 400, title: $"Заказчик с id={request.Customer} не найден");
@@ -94,7 +94,7 @@ namespace backend.Controllers
             var item = new Assembly
             {
                 Number = maxNumber + 1,
-                EquipmentName = request.EquipmentName,
+                EquipmentId = request.EquipmentId,
                 Customer = request.Customer,
                 Status = StatusNew,
                 OrderDate = request.OrderDate ?? DateTime.UtcNow,
@@ -103,7 +103,7 @@ namespace backend.Controllers
                 Electrician = request.Electrician,
                 SerialNumber = request.SerialNumber,
                 Notes = request.Notes,
-                AssemblerId = request.AssemblerId, // <--- СОХРАНЯЕМ НАЗНАЧЕННОГО СБОРЩИКА
+                AssemblerId = request.AssemblerId,
                 CreatedAt = DateTime.UtcNow,
                 CreatedByUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!) // <--- СОХРАНЯЕМ АВТОРА
             };
@@ -191,7 +191,7 @@ namespace backend.Controllers
         {
             Id = a.Id,
             Number = a.Number,
-            EquipmentName = a.EquipmentName,
+            EquipmentId = a.EquipmentId,
             OrderDate = a.OrderDate,
             Customer = a.Customer,
             Status = a.Status,

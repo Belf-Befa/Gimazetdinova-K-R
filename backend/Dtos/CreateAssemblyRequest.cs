@@ -4,9 +4,9 @@ namespace backend.Dtos
 {
     public class CreateAssemblyRequest
     {
-        [Required(ErrorMessage = "equipmentName обязателен")]
-        [Range(1, int.MaxValue, ErrorMessage = "equipmentName должен быть > 0")]
-        public int EquipmentName { get; set; }
+        [Required(ErrorMessage = "equipmentId обязателен")]
+        [Range(1, int.MaxValue, ErrorMessage = "equipmentId должен быть > 0")]
+        public int EquipmentId { get; set; }
 
         [Required(ErrorMessage = "customer обязателен")]
         [Range(1, int.MaxValue, ErrorMessage = "customer должен быть > 0")]
