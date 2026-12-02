@@ -21,8 +21,7 @@ CREATE TABLE users (
 -- 2. Справочник (категории оборудования)
 CREATE TABLE equipment_categories (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(50) UNIQUE NOT NULL,
-    color_id INT DEFAULT 1
+    name VARCHAR(50) UNIQUE NOT NULL
 );
 
 -- 3. Модели оборудования

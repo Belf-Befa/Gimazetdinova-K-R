@@ -8,9 +8,9 @@ INSERT INTO users (email, password_hash, name, role) VALUES
 ON CONFLICT (email) DO NOTHING;
 
 -- 2. Категории и модели оборудования
-INSERT INTO equipment_categories (name, color_id) VALUES 
-('ТРМ', 1),
-('Автомат выдува', 2)
+INSERT INTO equipment_categories (name) VALUES 
+('ТРМ'),
+('Автомат выдува')
 ON CONFLICT (name) DO NOTHING;
 
 INSERT INTO equipment_models (category_id, name) VALUES 
