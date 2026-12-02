@@ -1,10 +1,10 @@
 -- 1. Пользователи
 -- Пароль для всех: Passw0rd! (хэши сгенерированы через ASP.NET Identity PasswordHasher)
 INSERT INTO users (email, password_hash, name, role) VALUES 
-('admin@example.com',  'AQAAAAIAAYagAAAAEE6EXNrxI4KjYo8qi6RGCLCkX1eF/2sZqMizzwignPzKWbbcSQp1QJBaUVkdegahCg==', 'Администратор', 'admin'),
-('editor@example.com', 'AQAAAAIAAYagAAAAEE6EXNrxI4KjYo8qi6RGCLCkX1eF/2sZqMizzwignPzKWbbcSQp1QJBaUVkdegahCg==', 'Редактор', 'editor'),
-('ivanov@example.com', 'AQAAAAIAAYagAAAAEE6EXNrxI4KjYo8qi6RGCLCkX1eF/2sZqMizzwignPzKWbbcSQp1QJBaUVkdegahCg==', 'Иванов Иван', 'reader'),
-('petrov@example.com', 'AQAAAAIAAYagAAAAEE6EXNrxI4KjYo8qi6RGCLCkX1eF/2sZqMizzwignPzKWbbcSQp1QJBaUVkdegahCg==', 'Петров Петр', 'reader')
+('admin@example.com',  'AQAAAAIAAYagAAAAEE6EXNrxI4KjYo8qi6RGCLCkX1eF/2sZqMizzwignPzKWbbcSQp1QJBaUVkdegahCg==', 'Администратор', 'Admin'),
+('editor@example.com', 'AQAAAAIAAYagAAAAEE6EXNrxI4KjYo8qi6RGCLCkX1eF/2sZqMizzwignPzKWbbcSQp1QJBaUVkdegahCg==', 'Редактор', 'Editor'),
+('ivanov@example.com', 'AQAAAAIAAYagAAAAEE6EXNrxI4KjYo8qi6RGCLCkX1eF/2sZqMizzwignPzKWbbcSQp1QJBaUVkdegahCg==', 'Иванов Иван', 'Reader'),
+('petrov@example.com', 'AQAAAAIAAYagAAAAEE6EXNrxI4KjYo8qi6RGCLCkX1eF/2sZqMizzwignPzKWbbcSQp1QJBaUVkdegahCg==', 'Петров Петр', 'Reader')
 ON CONFLICT (email) DO NOTHING;
 
 -- 2. Категории и модели оборудования
