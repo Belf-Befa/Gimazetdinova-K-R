@@ -15,7 +15,7 @@
 | Поле | Тип | Ключ | Ссылается на |
 |------|-----|------|--------------|
 | `id` | int | PK | — |
-| `number` | int | — | Человеческий номер (101, 102...) |
+| `number` | int | — | Человеческий номер заказа (101, 102...) |
 | `equipment_name` | int | FK | `equipment_models.id` |
 | `customer` | int | FK | `customers.id` |
 | `status` | int | FK | `statuses.id` |
@@ -46,6 +46,7 @@
 | Поле | Тип | Ключ | Ссылается на |
 |------|-----|------|--------------|
 | `id` | int | PK | — |
+| `user_id` | int | FK | `users.id` |
 
 ### Таблица `customers` — заказчики
 
@@ -63,12 +64,11 @@
 
 | Таблица | Первичный ключ | Внешние ключи |
 |---------|----------------|---------------|
-| `assembly` | `id` | `equipment_name`, `customer`, `status`, `electrician` |
-| `assembly_assemblers` | `id` | `assembly_id`, `assembler_id` |
+| `assembly` | `id` | `equipment_name`, `customer`, `status`, `electrician`, `assembler_id` |
 | `equipment_models` | `id` | `category_id` |
 | `equipment_categories` | `id` | — |
 | `statuses` | `id` | — |
-| `assemblers` | `id` | — |
+| `assemblers` | `id` | `user_id` |
 | `customers` | `id` | — |
 | `electricians` | `id` | — |
 
