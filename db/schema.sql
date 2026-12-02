@@ -73,7 +73,7 @@ CREATE TABLE assembly (
     electrician INT REFERENCES electricians(id),
     assembler_id INT REFERENCES assemblers(id),
     serial_number INT,
-    notes TEXT,
+    notes VARCHAR(2000),
     packaging_info VARCHAR(255),
     disassembly_info VARCHAR(255),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
