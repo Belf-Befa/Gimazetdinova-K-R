@@ -1,7 +1,7 @@
 // Начальные данные
 let mockDb = [
-  { id: 1, number: 'A-101', title: 'ТРМ-1', siteId: 2, description: 'Сборка линии розлива', status: 'New' },
-  { id: 2, number: 'A-102', title: 'А-500', siteId: 1, description: 'Проверка электрики', status: 'New' }
+  { id: 1, number: 101, title: 'ТРМ-1', siteId: 2, description: 'Сборка линии розлива', status: 'New' },
+  { id: 2, number: 102, title: 'А-500', siteId: 1, description: 'Проверка электрики', status: 'New' }
 ]
 
 let nextId = 3
@@ -31,7 +31,7 @@ export async function mockCreateTicket(body) {
   // Успешное создание
   const newTicket = {
     id: nextId,
-    number: `A-${100 + nextId}`,
+    number: 100 + nextId,
     title: body.title,
     siteId: body.siteId,
     description: body.description,
