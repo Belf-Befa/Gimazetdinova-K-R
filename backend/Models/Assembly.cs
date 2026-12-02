@@ -7,7 +7,7 @@ namespace backend.Models
     {
         public int Id { get; set; }
         public int? Number { get; set; }
-        public int? EquipmentName { get; set; }
+        public int? EquipmentId { get; set; }
         public DateTime? OrderDate { get; set; }
         public int? Customer { get; set; }
         public int? Status { get; set; }
@@ -18,7 +18,7 @@ namespace backend.Models
         public DateTime? ActualShipment { get; set; }
         public int? Electrician { get; set; }
         
-        public int? AssemblerId { get; set; } // <--- БЫЛО AssigneeUserId
+        public int? AssemblerId { get; set; }
         
         public int? SerialNumber { get; set; }
         public string? Notes { get; set; }
@@ -34,6 +34,6 @@ namespace backend.Models
         public Electrician? ElectricianNavigation { get; set; }
         public User? CreatedBy { get; set; }
         
-        public Assembler? AssemblerNavigation { get; set; } // <--- БЫЛО Assignee
+        public Assembler? AssemblerNavigation { get; set; }
     }
 }
