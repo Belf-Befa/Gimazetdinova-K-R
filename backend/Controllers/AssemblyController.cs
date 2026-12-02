@@ -27,7 +27,7 @@ namespace backend.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "admin,editor,reader")]
+        [Authorize(Roles = "Admin,Editor,Reader")]
         public async Task<IActionResult> GetList()
         {
             var items = await _context.Assemblies
@@ -60,7 +60,7 @@ namespace backend.Controllers
         }
 
         [HttpGet("{id:int}")]
-        [Authorize(Roles = "admin,editor,reader")]
+        [Authorize(Roles = "Admin,Editor,Reader")]
         public async Task<IActionResult> GetById(int id)
         {
             var item = await _context.Assemblies.FindAsync(id);
@@ -71,7 +71,7 @@ namespace backend.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "admin")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create([FromBody] CreateAssemblyRequest request)
         {
             if (!await _context.EquipmentModels.AnyAsync(e => e.Id == request.EquipmentId))
@@ -122,7 +122,7 @@ namespace backend.Controllers
         }
 
         [HttpPatch("{id:int}/assembler")]
-        [Authorize(Roles = "admin,editor")]
+        [Authorize(Roles = "Admin,Editor")]
         public async Task<IActionResult> UpdateAssembler(int id, [FromBody] UpdateAssemblerRequest request)
         {
             var item = await _context.Assemblies.FindAsync(id);
@@ -139,7 +139,7 @@ namespace backend.Controllers
         }
 
         [HttpPatch("{id:int}/status")]
-        [Authorize(Roles = "admin,editor,reader")]
+        [Authorize(Roles = "Admin,Editor,Reader")]
         public async Task<IActionResult> UpdateStatus(int id, [FromBody] UpdateStatusRequest request)
         {
             var item = await _context.Assemblies
@@ -154,7 +154,7 @@ namespace backend.Controllers
             int.TryParse(userIdStr, out int currentUserId);
 
             // ЛОГИКА ЛР11: Читатель (сборщик) может менять статус только своего заказа
-            if (userRole == "reader")
+            if (userRole == "Reader")
             {
                 if (item.AssemblerNavigation == null || item.AssemblerNavigation.UserId != currentUserId)
                 {
