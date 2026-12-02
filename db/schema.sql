@@ -1,5 +1,4 @@
 -- Удаляем старые таблицы, если они есть (для пересоздания)
-DROP TABLE IF EXISTS assembly_assemblers CASCADE;
 DROP TABLE IF EXISTS assembly CASCADE;
 DROP TABLE IF EXISTS equipment_models CASCADE;
 DROP TABLE IF EXISTS equipment_categories CASCADE;
@@ -62,7 +61,7 @@ CREATE TABLE electricians (
 CREATE TABLE assembly (
     id SERIAL PRIMARY KEY,
     number INT,
-    equipment_name INT REFERENCES equipment_models(id),
+    equipment_id INT REFERENCES equipment_models(id),
     order_date DATE,
     customer INT REFERENCES customers(id),
     status INT REFERENCES statuses(id),
@@ -72,14 +71,13 @@ CREATE TABLE assembly (
     planned_shipment TIMESTAMPTZ,
     actual_shipment TIMESTAMPTZ,
     electrician INT REFERENCES electricians(id),
-    assembler_id INT REFERENCES assemblers(id), -- Назначенный сборщик (один)
+    assembler_id INT REFERENCES assemblers(id),
     serial_number INT,
     notes TEXT,
     packaging_info VARCHAR(255),
     disassembly_info VARCHAR(255),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    created_by_user_id INT REFERENCES users(id),
-    assignee_user_id INT REFERENCES users(id) -- Оставлено для обратной совместимости, не используется
+    created_by_user_id INT REFERENCES users(id)
 );
 
 -- ИНДЕКСЫ

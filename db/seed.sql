@@ -51,6 +51,6 @@ ON CONFLICT (name) DO NOTHING;
 -- 7. Заказы (assembly)
 -- Заказ 1: назначен Иванов (assembler_id=1), статус New
 -- Заказ 2: назначен Петров (assembler_id=2), статус InProgress
-INSERT INTO assembly (number, equipment_name, order_date, customer, status, assembler_id, created_by_user_id) VALUES 
+INSERT INTO assembly (number, equipment_id, order_date, customer, status, assembler_id, created_by_user_id) VALUES 
 (101, 1, '2026-10-01', 1, 1, 1, 1), 
 (102, 3, '2026-10-02', 2, 2, 2, 1);
