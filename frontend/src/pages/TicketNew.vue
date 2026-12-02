@@ -7,28 +7,28 @@ const router = useRouter()
 
 // Обновляем поля под наш бэкенд
 const newOrder = ref({
-  equipmentName: '', 
+  equipmentId: '', 
   customer: '',      
   assemblerId: 1,    // По умолчанию назначаем Иванова (ID=1)
   notes: ''          
 })
 
-const errors = ref({ equipmentName: '', customer: '', notes: '' })
+const errors = ref({ equipmentId: '', customer: '', notes: '' })
 const serverError = ref('')
 const isSubmitting = ref(false)
 
 async function createOrder() {
   if (isSubmitting.value) return
   
-  errors.value = { equipmentName: '', customer: '', notes: '' }
+  errors.value = { equipmentId: '', customer: '', notes: '' }
   serverError.value = ''
   
   let isValid = true
 
   // Валидация
-  const eqNum = Number(newOrder.value.equipmentName)
+  const eqNum = Number(newOrder.value.equipmentId)
   if (isNaN(eqNum) || eqNum <= 0) {
-    errors.value.equipmentName = 'Укажите ID оборудования (число > 0)'
+    errors.value.equipmentId = 'Укажите ID оборудования (число > 0)'
     isValid = false
   }
 
@@ -49,7 +49,7 @@ async function createOrder() {
   isSubmitting.value = true
   try {
     await createTicket({
-      equipmentName: eqNum,
+      equipmentId: eqNum,
       customer: custNum,
       assemblerId: Number(newOrder.value.assemblerId),
       notes: cleanDesc
@@ -70,9 +70,9 @@ async function createOrder() {
     
     <form class="form" @submit.prevent="createOrder">
       
-      <label for="equipmentName">Оборудование (ID, например: 1 — ТРМ-1)</label>
-      <input id="equipmentName" type="number" v-model.number="newOrder.equipmentName" autofocus>
-      <span class="error" v-if="errors.equipmentName">{{ errors.equipmentName }}</span>
+      <label for="equipmentId">Оборудование (ID, например: 1 — ТРМ-1)</label>
+      <input id="equipmentId" type="number" v-model.number="newOrder.equipmentId" autofocus>
+      <span class="error" v-if="errors.equipmentId">{{ errors.equipmentId }}</span>
 
       <label for="customer">Заказчик (ID, например: 1 — Ромашка)</label>
       <input id="customer" type="number" v-model.number="newOrder.customer">
