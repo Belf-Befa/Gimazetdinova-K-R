@@ -14,7 +14,7 @@ CREATE TABLE users (
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     name VARCHAR(100) NOT NULL,
-    role VARCHAR(20) NOT NULL CHECK (role IN ('admin', 'editor', 'reader')),
+    role VARCHAR(20) NOT NULL CHECK (role IN ('Admin', 'Editor', 'Reader')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
