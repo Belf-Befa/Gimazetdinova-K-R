@@ -36,7 +36,7 @@ namespace backend.Data
                 e.Property(a => a.Electrician).HasColumnName("electrician");
                 e.Property(a => a.AssemblerId).HasColumnName("assembler_id");
                 e.Property(a => a.SerialNumber).HasColumnName("serial_number");
-                e.Property(a => a.Notes).HasColumnName("notes");
+                e.Property(a => a.Notes).HasColumnName("notes").HasMaxLength(2000);
                 e.Property(a => a.PackagingInfo).HasColumnName("packaging_info");
                 e.Property(a => a.DisassemblyInfo).HasColumnName("disassembly_info");
                 e.Property(a => a.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz").IsRequired();
