@@ -24,7 +24,7 @@ namespace backend.Data
                 e.HasKey(a => a.Id).HasName("assembly_pkey");
                 e.Property(a => a.Id).HasColumnName("id");
                 e.Property(a => a.Number).HasColumnName("number");
-                e.Property(a => a.EquipmentName).HasColumnName("equipment_name");
+                e.Property(a => a.EquipmentId).HasColumnName("equipment_id");
                 e.Property(a => a.OrderDate).HasColumnName("order_date").HasColumnType("date");
                 e.Property(a => a.Customer).HasColumnName("customer");
                 e.Property(a => a.Status).HasColumnName("status");
@@ -43,7 +43,7 @@ namespace backend.Data
                 e.Property(a => a.CreatedByUserId).HasColumnName("created_by_user_id");
 
                 // Связи (Foreign Keys)
-                e.HasOne(a => a.EquipmentModel).WithMany().HasForeignKey(a => a.EquipmentName).OnDelete(DeleteBehavior.Restrict);
+                e.HasOne(a => a.EquipmentModel).WithMany().HasForeignKey(a => a.EquipmentId).OnDelete(DeleteBehavior.Restrict);
                 e.HasOne(a => a.CustomerNavigation).WithMany().HasForeignKey(a => a.Customer).OnDelete(DeleteBehavior.Restrict);
                 e.HasOne(a => a.StatusNavigation).WithMany().HasForeignKey(a => a.Status).OnDelete(DeleteBehavior.Restrict);
                 e.HasOne(a => a.ElectricianNavigation).WithMany().HasForeignKey(a => a.Electrician).OnDelete(DeleteBehavior.Restrict);
