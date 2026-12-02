@@ -15,17 +15,11 @@
 | Поле | Тип | Ключ | Ссылается на |
 |------|-----|------|--------------|
 | `id` | int | PK | — |
+| `number` | int | — | Человеческий номер (101, 102...) |
 | `equipment_name` | int | FK | `equipment_models.id` |
 | `customer` | int | FK | `customers.id` |
 | `status` | int | FK | `statuses.id` |
 | `electrician` | int | FK | `electricians.id` |
-
-### Таблица `assembly_assemblers` — связь заказов и сборщиков
-
-| Поле | Тип | Ключ | Ссылается на |
-|------|-----|------|--------------|
-| `id` | int | PK | — |
-| `assembly_id` | int | FK | `assembly.id` |
 | `assembler_id` | int | FK | `assemblers.id` |
 
 ### Таблица `equipment_models` — модели оборудования
