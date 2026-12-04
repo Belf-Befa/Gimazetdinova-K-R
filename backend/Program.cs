@@ -26,7 +26,17 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // 2. Настройка JWT (ЛР11)
 var jwtSettings = builder.Configuration.GetSection("Jwt");
-var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]!);
+var jwtKey = jwtSettings["Key"];
+
+if (string.IsNullOrWhiteSpace(jwtKey))
+{
+    throw new InvalidOperationException(
+        "Не задан ключ JWT (Jwt:Key). " +
+        "Выполните в папке backend: " +
+        "dotnet user-secrets set \"Jwt:Key\" \"ВАШ_ДЛИННЫЙ_СЕКРЕТНЫЙ_КЛЮЧ\"");
+}
+
+var key = Encoding.UTF8.GetBytes(jwtKey);
 
 builder.Services.AddAuthentication(options =>
 {
